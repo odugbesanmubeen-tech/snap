@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Moderation — Admin — SnapSpace{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-4xl px-4 py-6">
+  <a href="{% url 'admin_dashboard' %}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-gray-500 hover:text-ink mb-4"><i data-lucide="chevron-left" class="h-4 w-4"></i> Dashboard</a>
+  <h1 class="font-display text-2xl font-extrabold mb-5">Moderation queue</h1>
+
+  <div class="flex gap-2 mb-5 overflow-x-auto">
+    <a href="?" class="rounded-full px-4 py-2 text-xs font-bold shrink-0 {% if not status %}bg-ink text-bolt{% else %}border border-line hover:bg-mist{% endif %}">All</a>
+    <a href="?status=pending" class="rounded-full px-4 py-2 text-xs font-bold shrink-0 {% if status == 'pending' %}bg-ink text-bolt{% else %}border border-line hover:bg-mist{% endif %}">Pending</a>
+    <a href="?status=reviewed" class="rounded-full px-4 py-2 text-xs font-bold shrink-0 {% if status == 'reviewed' %}bg-ink text-bolt{% else %}border border-line hover:bg-mist{% endif %}">Reviewed</a>
+    <a href="?status=removed" class="rounded-full px-4 py-2 text-xs font-bold shrink-0 {% if status == 'removed' %}bg-ink text-bolt{% else %}border border-line hover:bg-mist{% endif %}">Removed</a>
+    <a href="?status=escalated" class="rounded-full px-4 py-2 text-xs font-bold shrink-0 {% if status == 'escalated' %}bg-ink text-bolt{% else %}border border-line hover:bg-mist{% endif %}">Escalated</a>
+  </div>
+
+  <div class="space-y-3">
+    {% for r in reports %}
+      <div class="rounded-2xl border border-line bg-white p-4">
+        <div class="flex items-center justify-between mb-2">
+          <p class="text-sm font-semibold capitalize">{{ r.target_type }} #{{ r.target_id }} · {{ r.get_reason_display }}</p>
+          <span class="rounded-full px-3 py-1 text-xs font-bold bg-yellow-100 text-yellow-700">{{ r.get_status_display }}</span>
+        </div>
+        {% if r.details %}<p class="text-sm text-charcoal/70 mb-2">{{ r.details }}</p>{% endif %}
+        <p class="text-xs text-gray-400 mb-3">Reported by {{ r.reporter.username }} · {{ r.created_at|timesince }} ago</p>
+        <form method="post" action="{% url 'admin_report_update' r.id %}" class="flex gap-2">
+          {% csrf_token %}
+          <select name="status" class="rounded-full border border-line px-3 py-1.5 text-xs">
+            <option value="pending" {% if r.status == "pending" %}selected{% endif %}>Pending</option>
+            <option value="reviewed" {% if r.status == "reviewed" %}selected{% endif %}>Reviewed</option>
+            <option value="removed" {% if r.status == "removed" %}selected{% endif %}>Approve / remove content</option>
+            <option value="escalated" {% if r.status == "escalated" %}selected{% endif %}>Escalate</option>
+          </select>
+          <button class="rounded-full bg-ink text-bolt px-4 py-1.5 text-xs font-bold">Update</button>
+        </form>
+      </div>
+    {% empty %}
+      {% include "partials/empty_state.html" with icon="shield-check" title="Nothing to review" desc="No reports match this filter." %}
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

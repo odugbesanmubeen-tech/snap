@@ -1,0 +1,64 @@
+<article class="card-lift rounded-2xl border border-line bg-white overflow-hidden flex flex-col">
+  <a href="{% url 'profile' post.user.username %}" class="flex items-center gap-2 p-3 focus-ring">
+    {% include "partials/avatar.html" with avatar_user=post.user size="8" %}
+    <div class="min-w-0">
+      <p class="text-sm font-semibold truncate">{{ post.user.username }}</p>
+      <p class="text-xs text-gray-400">{{ post.created_at|timesince }} ago</p>
+    </div>
+  </a>
+  <div class="aspect-square bg-mist">
+    {% if post.media %}<img src="{{ post.media.url }}" alt="{{ post.title }}" class="h-full w-full object-cover" loading="lazy">{% endif %}
+  </div>
+  <div class="p-3 flex-1 flex flex-col">
+    {% if post.title %}<h3 class="font-display font-bold text-sm mb-1">{{ post.title }}</h3>{% endif %}
+    {% if post.caption %}<p class="text-xs text-charcoal/70 mb-3 line-clamp-2">{{ post.caption }}</p>{% endif %}
+    <div class="flex items-center gap-4 mt-auto pt-2 border-t border-line text-gray-500">
+      <form method="post" action="{% url 'post_react' post.id %}" data-like-form class="flex items-center gap-1">
+        {% csrf_token %}
+        <input type="hidden" name="reaction_type" value="like">
+        <button type="submit" data-like-btn class="flex items-center gap-1 text-xs font-semibold hover:text-ink focus-ring rounded">
+          <i data-lucide="heart" class="h-4 w-4"></i> <span data-like-count>{{ post.reactions_count|default:post.like_count }}</span>
+        </button>
+      </form>
+      <button data-modal-open="comments-{{ post.id }}" class="flex items-center gap-1 text-xs font-semibold hover:text-ink focus-ring rounded">
+        <i data-lucide="message-square" class="h-4 w-4"></i> {{ post.comments_count|default:post.comment_count }}
+      </button>
+      <button data-modal-open="share-{{ post.id }}" class="flex items-center gap-1 text-xs font-semibold hover:text-ink focus-ring rounded ml-auto">
+        <i data-lucide="share" class="h-4 w-4"></i>
+      </button>
+      <button class="text-xs font-semibold hover:text-ink focus-ring rounded" aria-label="Save"><i data-lucide="bookmark" class="h-4 w-4"></i></button>
+    </div>
+  </div>
+</article>
+
+<div id="comments-{{ post.id }}" data-modal class="hidden fixed inset-0 z-50 bg-black/40 flex items-end sm:items-center justify-center p-4">
+  <div class="bg-white rounded-3xl p-5 w-full max-w-md max-h-[70vh] flex flex-col">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="font-display font-bold text-lg">Comments</h3>
+      <button data-modal-close class="text-gray-400 focus-ring rounded-full"><i data-lucide="x" class="h-5 w-5"></i></button>
+    </div>
+    <div class="flex-1 overflow-y-auto space-y-3 mb-3">
+      {% for c in post.comments.all %}
+        <div class="flex items-start gap-2">
+          {% include "partials/avatar.html" with avatar_user=c.user size="8" %}
+          <div class="rounded-2xl bg-mist px-3 py-2 text-sm"><span class="font-semibold">{{ c.user.username }}</span> {{ c.content }}</div>
+        </div>
+      {% empty %}
+        <p class="text-sm text-gray-400 text-center py-6">No comments yet. Be the first!</p>
+      {% endfor %}
+    </div>
+    <form method="post" action="{% url 'post_comment' post.id %}" class="flex items-center gap-2">
+      {% csrf_token %}
+      <input type="text" name="content" required maxlength="500" placeholder="Add a comment…" class="flex-1 rounded-full border border-line bg-gray-50 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-bolt">
+      <button class="h-9 w-9 rounded-full bg-bolt text-ink flex items-center justify-center focus-ring" aria-label="Post comment"><i data-lucide="send" class="h-4 w-4"></i></button>
+    </form>
+  </div>
+</div>
+
+<div id="share-{{ post.id }}" data-modal class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl p-5 w-full max-w-xs text-center">
+    <p class="font-semibold text-sm mb-3">Share this post</p>
+    <input readonly value="{{ request.scheme }}://{{ request.get_host }}{% url 'discover' %}" class="w-full rounded-xl border border-line px-3 py-2 text-xs mb-3 text-center">
+    <button data-modal-close class="w-full rounded-full bg-ink text-white py-2 text-sm font-semibold">Done</button>
+  </div>
+</div>

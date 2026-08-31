@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}SnapSpace — Share the moments that matter{% endblock %}
+{% block guest_content %}
+<div class="min-h-full bg-paper">
+  {# Header #}
+  <header class="sticky top-0 z-40 border-b border-line bg-white/90 backdrop-blur">
+    <div class="mx-auto max-w-7xl px-6 py-4 flex items-center justify-between">
+      <a href="{% url 'landing' %}" class="flex items-center gap-2 focus-ring rounded-lg">
+        <span class="flex h-9 w-9 items-center justify-center rounded-xl bolt-gradient text-lg">⚡</span>
+        <span class="font-display text-xl font-extrabold tracking-tight">SnapSpace</span>
+      </a>
+      <nav class="hidden md:flex items-center gap-8 text-sm font-semibold text-charcoal">
+        <a href="#features" class="hover:text-ink focus-ring rounded">Features</a>
+        <a href="{% url 'discover' %}" class="hover:text-ink focus-ring rounded">Discover</a>
+        <a href="{% url 'safety' %}" class="hover:text-ink focus-ring rounded">Safety</a>
+        <a href="#download" class="hover:text-ink focus-ring rounded">Download</a>
+      </nav>
+      <div class="flex items-center gap-3">
+        <a href="{% url 'login' %}" class="hidden sm:inline-block rounded-full px-4 py-2 text-sm font-semibold text-charcoal hover:bg-mist focus-ring">Sign In</a>
+        <a href="{% url 'signup' %}" class="btn-bolt rounded-full px-5 py-2 text-sm font-bold focus-ring">Get Started</a>
+      </div>
+    </div>
+  </header>
+
+  {# Hero #}
+  <section class="relative overflow-hidden">
+    <div class="absolute -top-24 -right-24 h-96 w-96 rounded-full bolt-gradient opacity-40 blur-3xl"></div>
+    <div class="mx-auto max-w-7xl px-6 py-16 md:py-24 grid md:grid-cols-2 gap-12 items-center relative">
+      <div>
+        <span class="inline-flex items-center gap-2 rounded-full bg-mist px-3 py-1 text-xs font-bold text-charcoal mb-6">⚡ Now with disappearing stories</span>
+        <h1 class="font-display text-4xl md:text-6xl font-extrabold leading-[1.05] tracking-tight text-ink">Share the moments <span class="bg-bolt px-2 rounded-lg">that matter.</span></h1>
+        <p class="mt-6 text-lg text-charcoal/80 max-w-md">Connect with friends, share stories, and discover what's happening around you.</p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href="{% url 'signup' %}" class="btn-bolt rounded-full px-6 py-3 text-sm font-bold focus-ring">Create Account</a>
+          <a href="{% url 'login' %}" class="rounded-full border-2 border-ink px-6 py-3 text-sm font-bold hover:bg-mist focus-ring">Sign In</a>
+        </div>
+      </div>
+
+      {# Animated phone preview #}
+      <div class="relative mx-auto w-[280px]">
+        <div class="rounded-[2.5rem] border-8 border-ink bg-ink shadow-2xl overflow-hidden">
+          <div class="bg-charcoal rounded-t-[2rem] h-6 flex items-center justify-center"><div class="h-1.5 w-16 rounded-full bg-ink/60"></div></div>
+          <div class="bg-white h-[520px] p-3 space-y-3 overflow-hidden">
+            <div class="flex items-center gap-2 animate-[fadeIn_0.6s_ease]">
+              <div class="flex -space-x-1">
+                <div class="story-ring"><div class="h-11 w-11 rounded-full bg-mist flex items-center justify-center text-lg">🌆</div></div>
+              </div>
+              <div class="story-ring"><div class="h-11 w-11 rounded-full bg-mist flex items-center justify-center text-lg">🎨</div></div>
+              <div class="story-ring-seen"><div class="h-11 w-11 rounded-full bg-mist flex items-center justify-center text-lg">🎧</div></div>
+            </div>
+            <div class="rounded-2xl bg-gradient-to-br from-bolt-light to-bolt h-40 flex items-center justify-center text-4xl">📸</div>
+            <div class="rounded-2xl bg-mist p-3 flex items-center gap-2">
+              <div class="h-8 w-8 rounded-full bg-ink text-bolt flex items-center justify-center text-xs font-bold">J</div>
+              <div class="flex-1"><div class="h-2 w-24 rounded-full bg-gray-300"></div></div>
+              <span class="text-xs text-gray-400">now</span>
+            </div>
+            <div class="rounded-2xl bg-mist p-3 flex items-center gap-2">
+              <div class="h-8 w-8 rounded-full bg-ink text-bolt flex items-center justify-center text-xs font-bold">T</div>
+              <div class="flex-1"><div class="h-2 w-32 rounded-full bg-gray-300"></div></div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div class="rounded-xl bg-gradient-to-br from-charcoal to-ink h-20"></div>
+              <div class="rounded-xl bg-gradient-to-br from-bolt to-bolt-dark h-20"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {# Features #}
+  <section id="features" class="mx-auto max-w-7xl px-6 py-16">
+    <h2 class="font-display text-3xl font-extrabold text-center mb-12">Everything you need to stay close</h2>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      {% include "partials/feature_card.html" with icon="message-circle" title="Instant Messaging" desc="Chat in real time with read receipts, typing indicators, and media sharing." %}
+      {% include "partials/feature_card.html" with icon="circle-dashed" title="Stories" desc="Post photo, video, or text stories that disappear after 24 hours." %}
+      {% include "partials/feature_card.html" with icon="camera" title="Camera Sharing" desc="Capture the moment with filters, stickers, drawing tools, and text overlays." %}
+      {% include "partials/feature_card.html" with icon="compass" title="Discover" desc="Explore trending posts and creators from across the SnapSpace community." %}
+      {% include "partials/feature_card.html" with icon="users" title="Friend Connections" desc="Find friends, accept requests, and see who's active right now." %}
+      {% include "partials/feature_card.html" with icon="shield-check" title="Privacy Controls" desc="Decide exactly who can contact you, view your stories, and find your profile." %}
+    </div>
+  </section>
+
+  <section id="download" class="mx-auto max-w-4xl px-6 py-16 text-center">
+    <div class="rounded-3xl bg-ink text-white px-8 py-14">
+      <h2 class="font-display text-3xl font-extrabold mb-3">Ready to join?</h2>
+      <p class="text-white/70 mb-8">It takes less than a minute to get started.</p>
+      <a href="{% url 'signup' %}" class="btn-bolt inline-block rounded-full px-8 py-3 text-sm font-bold focus-ring">Create Account</a>
+    </div>
+  </section>
+
+  {# Footer #}
+  <footer class="border-t border-line">
+    <div class="mx-auto max-w-7xl px-6 py-10 grid grid-cols-2 sm:grid-cols-4 gap-6 text-sm">
+      <div>
+        <p class="font-bold text-ink mb-3">Company</p>
+        <a href="{% url 'about' %}" class="block text-charcoal/70 hover:text-ink mb-2">About</a>
+        <a href="#" class="block text-charcoal/70 hover:text-ink mb-2">Careers</a>
+      </div>
+      <div>
+        <p class="font-bold text-ink mb-3">Trust</p>
+        <a href="{% url 'safety' %}" class="block text-charcoal/70 hover:text-ink mb-2">Safety</a>
+        <a href="{% url 'guidelines' %}" class="block text-charcoal/70 hover:text-ink mb-2">Community Guidelines</a>
+      </div>
+      <div>
+        <p class="font-bold text-ink mb-3">Legal</p>
+        <a href="{% url 'privacy_policy' %}" class="block text-charcoal/70 hover:text-ink mb-2">Privacy</a>
+        <a href="{% url 'terms' %}" class="block text-charcoal/70 hover:text-ink mb-2">Terms</a>
+      </div>
+      <div>
+        <p class="font-bold text-ink mb-3">Support</p>
+        <a href="#" class="block text-charcoal/70 hover:text-ink mb-2">Help</a>
+        <a href="#" class="block text-charcoal/70 hover:text-ink mb-2">Contact</a>
+      </div>
+    </div>
+    <p class="text-center text-xs text-gray-400 pb-8">© {% now "Y" %} SnapSpace. An original, fictional demo product.</p>
+  </footer>
+</div>
+{% endblock %}

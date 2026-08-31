@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Discover — SnapSpace{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-5xl px-4 py-6">
+  <div class="flex items-center justify-between mb-5">
+    <h1 class="font-display text-2xl font-extrabold">Discover</h1>
+    <a href="{% url 'search' %}" class="p-2.5 rounded-full border border-line hover:bg-mist focus-ring" aria-label="Search"><i data-lucide="search" class="h-5 w-5"></i></a>
+  </div>
+
+  {% if featured_creators %}
+  <div class="mb-6">
+    <h2 class="font-bold text-sm text-gray-500 uppercase tracking-wide mb-3">Featured creators</h2>
+    <div class="flex gap-4 overflow-x-auto pb-2">
+      {% for c in featured_creators %}
+        <a href="{% url 'profile' c.username %}" class="flex flex-col items-center gap-1.5 shrink-0 w-20 focus-ring rounded-xl">
+          {% include "partials/avatar.html" with avatar_user=c size="16" %}
+          <span class="text-xs font-semibold truncate w-full text-center">{{ c.username }}</span>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="flex gap-2 overflow-x-auto pb-4 mb-2">
+    <a href="{% url 'discover' %}" class="rounded-full px-4 py-2 text-xs font-bold shrink-0 {% if not active_category %}bg-ink text-bolt{% else %}border border-line hover:bg-mist{% endif %}">All</a>
+    {% for cat in categories %}
+      <a href="?category={{ cat }}" class="rounded-full px-4 py-2 text-xs font-bold shrink-0 capitalize {% if active_category == cat %}bg-ink text-bolt{% else %}border border-line hover:bg-mist{% endif %}">{{ cat }}</a>
+    {% endfor %}
+  </div>
+
+  {% if page_obj.object_list %}
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {% for post in page_obj %}
+        {% include "partials/post_card.html" %}
+      {% endfor %}
+    </div>
+
+    {% if page_obj.has_other_pages %}
+      <div class="flex justify-center gap-2 mt-8">
+        {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}{% if active_category %}&category={{ active_category }}{% endif %}" class="rounded-full border border-line px-4 py-2 text-sm font-semibold hover:bg-mist focus-ring">Previous</a>{% endif %}
+        <span class="px-4 py-2 text-sm text-gray-400">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}{% if active_category %}&category={{ active_category }}{% endif %}" class="rounded-full border border-line px-4 py-2 text-sm font-semibold hover:bg-mist focus-ring">Next</a>{% endif %}
+      </div>
+    {% endif %}
+  {% else %}
+    {% include "partials/empty_state.html" with icon="compass" title="Nothing here yet" desc="Be the first to share something public." action_url="/camera/" action_text="Create a post" %}
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Settings — SnapSpace{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-lg px-4 py-6">
+  <h1 class="font-display text-2xl font-extrabold mb-5">Settings</h1>
+  <div class="divide-y divide-line rounded-2xl border border-line bg-white overflow-hidden">
+    {% include "partials/settings_link.html" with url_name="settings_account" icon="user" label="Account" desc="Name, username, email" %}
+    {% include "partials/settings_link.html" with url_name="settings_privacy" icon="lock" label="Privacy" desc="Who can contact and find you" %}
+    {% include "partials/settings_link.html" with url_name="settings_notifications" icon="bell" label="Notifications" desc="What you get notified about" %}
+    {% include "partials/settings_link.html" with url_name="settings_appearance" icon="sun-moon" label="Appearance" desc="Light, dark, or system" %}
+    {% include "partials/settings_link.html" with url_name="settings_security" icon="shield" label="Security" desc="Password, sessions, 2FA" %}
+    {% include "partials/settings_link.html" with url_name="settings_safety" icon="shield-alert" label="Safety" desc="Blocked users, your reports" %}
+    {% include "partials/settings_link.html" with url_name="settings_account_management" icon="log-out" label="Account management" desc="Deactivate or delete account" %}
+  </div>
+</div>
+{% endblock %}

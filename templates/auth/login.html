@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Sign in — SnapSpace{% endblock %}
+{% block guest_content %}
+<div class="min-h-full flex items-center justify-center px-4 py-12 bg-paper">
+  <div class="w-full max-w-md">
+    <a href="{% url 'landing' %}" class="flex items-center justify-center gap-2 mb-8 focus-ring rounded-lg">
+      <span class="flex h-9 w-9 items-center justify-center rounded-xl bolt-gradient text-lg">⚡</span>
+      <span class="font-display text-xl font-extrabold">SnapSpace</span>
+    </a>
+    <div class="rounded-3xl border border-line bg-white p-8 shadow-sm">
+      <h1 class="font-display text-2xl font-extrabold mb-1">Welcome back</h1>
+      <p class="text-sm text-charcoal/60 mb-6">Sign in to continue to SnapSpace.</p>
+
+      <form method="post" novalidate class="space-y-4">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.GET.next }}">
+        <div>
+          <label class="text-sm font-semibold" for="id_username">Email or username</label>
+          {{ form.username }}
+        </div>
+        <div>
+          <label class="text-sm font-semibold" for="id_password">Password</label>
+          {{ form.password }}
+        </div>
+        <div class="flex items-center justify-between text-sm">
+          <label class="flex items-center gap-2 text-charcoal/80">
+            <input type="checkbox" name="remember_me" checked class="rounded border-gray-300"> Remember me
+          </label>
+          <a href="{% url 'password_reset_request' %}" class="font-semibold text-ink underline">Forgot password?</a>
+        </div>
+
+        {% if form.errors %}
+          <div class="rounded-xl bg-red-50 border border-red-200 p-3 text-sm text-red-600">Please check your email/username and password and try again.</div>
+        {% endif %}
+
+        <button type="submit" class="btn-primary w-full rounded-full py-3 text-sm font-bold focus-ring">Sign In</button>
+      </form>
+
+      <p class="text-center text-sm text-charcoal/70 mt-6">New to SnapSpace? <a href="{% url 'signup' %}" class="font-bold text-ink underline">Create account</a></p>
+    </div>
+  </div>
+</div>
+{% endblock %}

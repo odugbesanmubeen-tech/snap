@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Safety settings — SnapSpace{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-lg px-4 py-6 space-y-6">
+  {% include "partials/settings_back.html" %}
+  <h1 class="font-display text-2xl font-extrabold">Safety</h1>
+
+  <section class="rounded-2xl border border-line bg-white p-6">
+    <h2 class="font-bold text-sm mb-4">Blocked users</h2>
+    {% if blocked %}
+      <div class="space-y-2">
+        {% for b in blocked %}
+          <div class="flex items-center gap-3">
+            {% include "partials/avatar.html" with avatar_user=b.blocked size="9" %}
+            <p class="text-sm font-semibold flex-1">{{ b.blocked.name }}</p>
+            <form method="post" action="{% url 'unblock_user' b.blocked.username %}">{% csrf_token %}
+              <button class="text-xs font-semibold text-ink underline">Unblock</button>
+            </form>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="text-sm text-gray-400">You haven't blocked anyone.</p>
+    {% endif %}
+  </section>
+
+  <section class="rounded-2xl border border-line bg-white p-6">
+    <h2 class="font-bold text-sm mb-4">Your reports</h2>
+    {% if my_reports %}
+      <div class="space-y-3">
+        {% for r in my_reports %}
+          <div class="flex items-center justify-between text-sm">
+            <div>
+              <p class="font-semibold capitalize">{{ r.target_type }} · {{ r.get_reason_display }}</p>
+              <p class="text-xs text-gray-400">{{ r.created_at|timesince }} ago</p>
+            </div>
+            <span class="rounded-full px-3 py-1 text-xs font-bold
+              {% if r.status == 'pending' %}bg-yellow-100 text-yellow-700
+              {% elif r.status == 'removed' %}bg-red-100 text-red-600
+              {% elif r.status == 'escalated' %}bg-orange-100 text-orange-700
+              {% else %}bg-green-100 text-green-700{% endif %}">{{ r.get_status_display }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="text-sm text-gray-400">You haven't filed any reports.</p>
+    {% endif %}
+  </section>
+
+  <a href="{% url 'guidelines' %}" class="block text-sm font-semibold text-ink underline">Community Guidelines →</a>
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Privacy settings — SnapSpace{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-lg px-4 py-6">
+  {% include "partials/settings_back.html" %}
+  <h1 class="font-display text-2xl font-extrabold mb-5">Privacy</h1>
+  <form method="post" class="rounded-2xl border border-line bg-white p-6 space-y-5">
+    {% csrf_token %}
+    <div>
+      <label class="text-sm font-semibold">Who can contact me</label>
+      {{ form.who_can_contact_me }}
+    </div>
+    <div>
+      <label class="text-sm font-semibold">Who can view my stories</label>
+      {{ form.who_can_view_stories }}
+    </div>
+    <div>
+      <label class="text-sm font-semibold">Who can find me</label>
+      {{ form.who_can_find_me }}
+    </div>
+    <label class="flex items-center justify-between">
+      <span class="text-sm font-semibold">Share my location</span>
+      {{ form.share_location }}
+    </label>
+    <label class="flex items-center justify-between">
+      <span class="text-sm font-semibold">Show activity status</span>
+      {{ form.show_activity_status }}
+    </label>
+    <button type="submit" class="btn-primary w-full rounded-full py-3 text-sm font-bold focus-ring">Save changes</button>
+  </form>
+</div>
+{% endblock %}

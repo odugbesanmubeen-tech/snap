@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}{{ profile_user.name }} (@{{ profile_user.username }}) — SnapSpace{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-2xl px-4 py-6">
+  <div class="rounded-3xl border border-line bg-white p-6 mb-6">
+    <div class="flex items-start gap-4">
+      {% include "partials/avatar.html" with avatar_user=profile_user size="20" %}
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <h1 class="font-display text-xl font-extrabold truncate">{{ profile_user.name }}</h1>
+            <p class="text-sm text-gray-400">@{{ profile_user.username }}</p>
+          </div>
+          {% if is_own %}
+            <a href="{% url 'profile_edit' %}" class="rounded-full border border-line px-4 py-2 text-xs font-bold hover:bg-mist focus-ring shrink-0">Edit profile</a>
+          {% endif %}
+        </div>
+        {% if profile_user.bio %}<p class="text-sm text-charcoal/80 mt-3">{{ profile_user.bio }}</p>{% endif %}
+        <p class="text-sm text-gray-400 mt-2"><span class="font-bold text-ink">{{ friends_count }}</span> friends</p>
+
+        {% if not is_own %}
+        <div class="flex gap-2 mt-4">
+          {% if is_friend %}
+            <a href="{% url 'start_conversation' profile_user.username %}" class="btn-primary flex-1 text-center rounded-full py-2.5 text-sm font-bold focus-ring">Message</a>
+            <form method="post" action="{% url 'friend_remove' profile_user.username %}" class="flex-1" data-confirm="Remove {{ profile_user.name }} from friends?">
+              {% csrf_token %}
+              <button class="w-full rounded-full border border-line py-2.5 text-sm font-bold hover:bg-mist focus-ring">Friends ✓</button>
+            </form>
+          {% elif pending_out %}
+            <button disabled class="flex-1 rounded-full border border-line py-2.5 text-sm font-bold text-gray-400">Request sent</button>
+          {% elif pending_in %}
+            <form method="post" action="{% url 'friend_request_accept' profile_user.id %}" class="flex-1">{% csrf_token %}
+              <button class="btn-bolt w-full rounded-full py-2.5 text-sm font-bold focus-ring">Accept request</button>
+            </form>
+          {% else %}
+            <form method="post" action="{% url 'friend_request_send' profile_user.username %}" class="flex-1">
+              {% csrf_token %}
+              <button class="btn-bolt w-full rounded-full py-2.5 text-sm font-bold focus-ring">Add friend</button>
+            </form>
+          {% endif %}
+          <button data-modal-open="share-modal" class="p-2.5 rounded-full border border-line hover:bg-mist focus-ring" aria-label="Share profile"><i data-lucide="share" class="h-4 w-4"></i></button>
+          <a href="{% url 'report_content' 'profile' profile_user.id %}" class="p-2.5 rounded-full border border-line hover:bg-mist focus-ring" aria-label="Report"><i data-lucide="flag" class="h-4 w-4"></i></a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  {% if highlights %}
+  <div class="mb-6">
+    <h2 class="font-bold text-sm text-gray-500 uppercase tracking-wide mb-3">Story highlights</h2>
+    <div class="flex gap-3 overflow-x-auto pb-2">
+      {% for h in highlights %}
+        <a href="{% url 'story_viewer' h.id %}" class="story-ring shrink-0 focus-ring rounded-full">
+          <div class="h-16 w-16 rounded-full overflow-hidden bg-mist">
+            {% if h.media %}<img src="{{ h.media.url }}" class="h-full w-full object-cover" alt="Story">{% else %}<div class="h-full w-full flex items-center justify-center" style="background:{{ h.background_color }}">📝</div>{% endif %}
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <h2 class="font-bold text-sm text-gray-500 uppercase tracking-wide mb-3">Posts</h2>
+  {% if posts %}
+    <div class="grid grid-cols-3 gap-1">
+      {% for p in posts %}
+        <div class="aspect-square bg-mist rounded-lg overflow-hidden">
+          {% if p.media %}<img src="{{ p.media.url }}" class="h-full w-full object-cover" alt="{{ p.title }}">{% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    {% include "partials/empty_state.html" with icon="grid-3x3" title="No posts yet" desc="Public posts will appear here." %}
+  {% endif %}
+</div>
+
+<div id="share-modal" data-modal class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl p-5 w-full max-w-xs text-center">
+    <p class="font-semibold text-sm mb-3">Share {{ profile_user.name }}'s profile</p>
+    <input readonly value="{{ request.build_absolute_uri }}" class="w-full rounded-xl border border-line px-3 py-2 text-xs mb-3 text-center">
+    <button data-modal-close class="w-full rounded-full bg-ink text-white py-2 text-sm font-semibold">Done</button>
+  </div>
+</div>
+{% endblock %}

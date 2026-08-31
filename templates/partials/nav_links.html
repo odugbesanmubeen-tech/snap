@@ -1,0 +1,62 @@
+{% load static %}
+{% if layout == "sidebar" %}
+  <a href="{% url 'discover' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-mist focus-ring {% if request.resolver_match.url_name == 'discover' %}nav-item-active bg-mist{% endif %}">
+    <i data-lucide="compass" class="h-5 w-5"></i> Discover
+  </a>
+  <a href="{% url 'camera' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-mist focus-ring {% if request.resolver_match.url_name == 'camera' %}nav-item-active bg-mist{% endif %}">
+    <i data-lucide="camera" class="h-5 w-5"></i> Camera
+  </a>
+  <a href="{% url 'stories' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-mist focus-ring {% if 'stor' in request.resolver_match.url_name %}nav-item-active bg-mist{% endif %}">
+    <i data-lucide="circle-dashed" class="h-5 w-5"></i> Stories
+  </a>
+  <a href="{% url 'chat_list' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-mist focus-ring relative {% if 'conversation' in request.resolver_match.url_name or request.resolver_match.url_name == 'chat_list' %}nav-item-active bg-mist{% endif %}">
+    <i data-lucide="message-circle" class="h-5 w-5"></i> Chat
+    {% if nav_unread_messages %}<span class="absolute right-3 top-2.5 h-2 w-2 rounded-full bg-red-500"></span>{% endif %}
+  </a>
+  <a href="{% url 'friends' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-mist focus-ring relative {% if request.resolver_match.url_name == 'friends' %}nav-item-active bg-mist{% endif %}">
+    <i data-lucide="users" class="h-5 w-5"></i> Friends
+    {% if nav_pending_requests %}<span class="ml-auto rounded-full bg-bolt-dark text-ink text-xs font-bold px-2 py-0.5">{{ nav_pending_requests }}</span>{% endif %}
+  </a>
+  <a href="{% url 'search' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-mist focus-ring {% if request.resolver_match.url_name == 'search' %}nav-item-active bg-mist{% endif %}">
+    <i data-lucide="search" class="h-5 w-5"></i> Search
+  </a>
+  <a href="{% url 'notifications' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-mist focus-ring relative {% if request.resolver_match.url_name == 'notifications' %}nav-item-active bg-mist{% endif %}">
+    <i data-lucide="bell" class="h-5 w-5"></i> Notifications
+    {% if nav_unread_notifications %}<span class="ml-auto rounded-full bg-red-500 text-white text-xs font-bold px-2 py-0.5">{{ nav_unread_notifications }}</span>{% endif %}
+  </a>
+  <a href="{% url 'settings_home' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-mist focus-ring {% if 'settings' in request.resolver_match.url_name %}nav-item-active bg-mist{% endif %}">
+    <i data-lucide="settings" class="h-5 w-5"></i> Settings
+  </a>
+  {% if user.is_staff %}
+    <a href="{% url 'admin_dashboard' %}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-mist focus-ring {% if 'admin' in request.resolver_match.url_name %}nav-item-active bg-mist{% endif %}">
+      <i data-lucide="shield" class="h-5 w-5"></i> Admin
+    </a>
+  {% endif %}
+  <form action="{% url 'logout' %}" method="post" class="mt-2">
+    {% csrf_token %}
+    <button type="submit" class="w-full flex items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-mist focus-ring text-left">
+      <i data-lucide="log-out" class="h-5 w-5"></i> Log out
+    </button>
+  </form>
+{% else %}
+  <a href="{% url 'camera' %}" class="flex flex-col items-center gap-0.5 py-1 rounded-lg focus-ring {% if request.resolver_match.url_name == 'camera' %}text-ink{% else %}text-gray-400{% endif %}">
+    <i data-lucide="camera" class="h-5 w-5"></i><span class="text-[10px] font-semibold">Camera</span>
+  </a>
+  <a href="{% url 'stories' %}" class="flex flex-col items-center gap-0.5 py-1 rounded-lg focus-ring {% if 'stor' in request.resolver_match.url_name %}text-ink{% else %}text-gray-400{% endif %}">
+    <i data-lucide="circle-dashed" class="h-5 w-5"></i><span class="text-[10px] font-semibold">Stories</span>
+  </a>
+  <a href="{% url 'discover' %}" class="flex flex-col items-center gap-0.5 py-1 rounded-lg focus-ring {% if request.resolver_match.url_name == 'discover' %}text-ink{% else %}text-gray-400{% endif %}">
+    <i data-lucide="compass" class="h-5 w-5"></i><span class="text-[10px] font-semibold">Discover</span>
+  </a>
+  <a href="{% url 'chat_list' %}" class="relative flex flex-col items-center gap-0.5 py-1 rounded-lg focus-ring {% if 'conversation' in request.resolver_match.url_name or request.resolver_match.url_name == 'chat_list' %}text-ink{% else %}text-gray-400{% endif %}">
+    <i data-lucide="message-circle" class="h-5 w-5"></i><span class="text-[10px] font-semibold">Chat</span>
+    {% if nav_unread_messages %}<span class="absolute top-0 right-3 h-2 w-2 rounded-full bg-red-500"></span>{% endif %}
+  </a>
+  <a href="{% url 'friends' %}" class="relative flex flex-col items-center gap-0.5 py-1 rounded-lg focus-ring {% if request.resolver_match.url_name == 'friends' %}text-ink{% else %}text-gray-400{% endif %}">
+    <i data-lucide="users" class="h-5 w-5"></i><span class="text-[10px] font-semibold">Friends</span>
+    {% if nav_pending_requests %}<span class="absolute top-0 right-2 h-2 w-2 rounded-full bg-red-500"></span>{% endif %}
+  </a>
+  <a href="{% url 'profile' user.username %}" class="flex flex-col items-center gap-0.5 py-1 rounded-lg focus-ring {% if request.resolver_match.url_name == 'profile' %}text-ink{% else %}text-gray-400{% endif %}">
+    <i data-lucide="user" class="h-5 w-5"></i><span class="text-[10px] font-semibold">Profile</span>
+  </a>
+{% endif %}

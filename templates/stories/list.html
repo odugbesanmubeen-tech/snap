@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Stories — SnapSpace{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-2xl px-4 py-6">
+  <h1 class="font-display text-2xl font-extrabold mb-5">Stories</h1>
+
+  {# My story #}
+  <div class="flex items-center gap-3 mb-6 pb-6 border-b border-line">
+    <a href="{% if my_stories %}{% url 'story_viewer' my_stories.stories.0.id %}{% else %}{% url 'camera' %}{% endif %}" class="relative shrink-0 focus-ring rounded-full">
+      {% if my_stories %}
+        <div class="story-ring"><div class="h-16 w-16 rounded-full overflow-hidden bg-mist flex items-center justify-center">
+          {% include "partials/avatar.html" with avatar_user=user size="16" %}
+        </div></div>
+      {% else %}
+        <div class="h-16 w-16 rounded-full border-2 border-dashed border-gray-300 flex items-center justify-center">
+          {% include "partials/avatar.html" with avatar_user=user size="16" %}
+        </div>
+      {% endif %}
+      <span class="absolute -bottom-1 -right-1 h-6 w-6 rounded-full bolt-gradient flex items-center justify-center text-xs border-2 border-white">＋</span>
+    </a>
+    <div>
+      <p class="font-semibold text-sm">Your story</p>
+      {% if my_stories %}
+        <p class="text-xs text-gray-400">{{ my_stories.stories|length }} snap{{ my_stories.stories|length|pluralize }} · tap to view</p>
+      {% else %}
+        <p class="text-xs text-gray-400">Add to your story</p>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if friend_groups %}
+    <p class="text-xs font-bold uppercase tracking-wide text-gray-400 mb-3">Friends</p>
+    <div class="space-y-1">
+      {% for group in friend_groups %}
+        <a href="{% url 'story_viewer' group.stories.0.id %}" class="flex items-center gap-3 rounded-xl p-2 hover:bg-mist focus-ring">
+          <div class="{% if group.all_viewed %}story-ring-seen{% else %}story-ring{% endif %} shrink-0">
+            <div class="h-14 w-14 rounded-full overflow-hidden bg-mist flex items-center justify-center">
+              {% include "partials/avatar.html" with avatar_user=group.user size="14" %}
+            </div>
+          </div>
+          <div class="min-w-0">
+            <p class="font-semibold text-sm truncate">{{ group.user.name }}</p>
+            <p class="text-xs text-gray-400">{{ group.stories|length }} snap{{ group.stories|length|pluralize }} · {{ group.stories.0.created_at|timesince }} ago</p>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    {% include "partials/empty_state.html" with icon="circle-dashed" title="No stories yet" desc="When your friends post a story, it'll show up here." action_url="/friends/" action_text="Find friends" %}
+  {% endif %}
+</div>
+{% endblock %}

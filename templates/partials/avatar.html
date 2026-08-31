@@ -1,0 +1,10 @@
+{% comment %}
+Usage: {% include "partials/avatar.html" with avatar_user=some_user size="10" %}
+{% endcomment %}
+{% if avatar_user.avatar %}
+  <img src="{{ avatar_user.avatar.url }}" alt="{{ avatar_user.name }}'s avatar" class="h-{{ size|default:'10' }} w-{{ size|default:'10' }} rounded-full object-cover shrink-0">
+{% else %}
+  <div class="h-{{ size|default:'10' }} w-{{ size|default:'10' }} rounded-full bg-ink text-bolt flex items-center justify-center font-display font-bold shrink-0" aria-hidden="true">
+    {{ avatar_user.name|slice:":1"|upper }}
+  </div>
+{% endif %}

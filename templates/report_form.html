@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Report — SnapSpace{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-md px-4 py-6">
+  <h1 class="font-display text-2xl font-extrabold mb-1">Report {{ target_type }}</h1>
+  <p class="text-sm text-charcoal/60 mb-5">Help us understand what's wrong. Reports are reviewed by our safety team.</p>
+  <form method="post" class="rounded-2xl border border-line bg-white p-6 space-y-4">
+    {% csrf_token %}
+    <div>
+      <label class="text-sm font-semibold">Reason</label>
+      {{ form.reason }}
+    </div>
+    <div>
+      <label class="text-sm font-semibold">Additional details (optional)</label>
+      {{ form.details }}
+    </div>
+    <button type="submit" class="btn-primary w-full rounded-full py-3 text-sm font-bold focus-ring">Submit report</button>
+  </form>
+  <p class="text-xs text-gray-400 mt-4 text-center">Moderation details aren't shared publicly to protect the review process.</p>
+</div>
+{% endblock %}

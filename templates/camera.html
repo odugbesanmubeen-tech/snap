@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Camera — SnapSpace{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-xl px-4 py-6">
+  <h1 class="font-display text-2xl font-extrabold mb-1">Camera</h1>
+  <p class="text-sm text-charcoal/60 mb-5">Capture a moment or upload from your device.</p>
+
+  {# Live camera / capture preview #}
+  <div class="relative rounded-3xl overflow-hidden bg-ink aspect-[3/4] mb-4">
+    <div id="camera-live-wrap" class="absolute inset-0">
+      <video id="camera-preview" autoplay playsinline muted class="h-full w-full object-cover hidden"></video>
+      <div id="camera-unavailable" class="hidden absolute inset-0 flex flex-col items-center justify-center text-white/70 gap-2 p-6 text-center">
+        <i data-lucide="camera-off" class="h-10 w-10"></i>
+        <p class="text-sm">Camera unavailable. You can still upload a photo or video below.</p>
+      </div>
+    </div>
+    <canvas id="camera-canvas" class="hidden"></canvas>
+    <img id="captured-preview" alt="Captured snap preview" class="hidden absolute inset-0 h-full w-full object-cover">
+
+    {# On-screen controls #}
+    <div class="absolute top-3 inset-x-3 flex justify-between">
+      <button id="camera-switch-btn" type="button" class="h-10 w-10 rounded-full bg-black/40 backdrop-blur text-white flex items-center justify-center focus-ring" aria-label="Switch camera">
+        <i data-lucide="refresh-ccw" class="h-5 w-5"></i>
+      </button>
+      <button type="button" class="h-10 w-10 rounded-full bg-black/40 backdrop-blur text-white flex items-center justify-center focus-ring" aria-label="Flash">
+        <i data-lucide="zap" class="h-5 w-5"></i>
+      </button>
+    </div>
+
+    <div class="absolute bottom-4 inset-x-0 flex items-center justify-center gap-6">
+      <label for="id_media_upload" class="h-11 w-11 rounded-full bg-black/40 backdrop-blur text-white flex items-center justify-center cursor-pointer focus-ring" aria-label="Upload from device">
+        <i data-lucide="image-up" class="h-5 w-5"></i>
+      </label>
+      <button id="camera-capture-btn" type="button" class="h-16 w-16 rounded-full bg-bolt border-4 border-white focus-ring" aria-label="Capture photo"></button>
+      <button id="camera-retake-btn" type="button" class="hidden h-11 w-11 rounded-full bg-black/40 backdrop-blur text-white items-center justify-center focus-ring" aria-label="Retake">
+        <i data-lucide="rotate-ccw" class="h-5 w-5"></i>
+      </button>
+    </div>
+  </div>
+
+  {# Editing tools (visual affordances) #}
+  <div class="flex items-center gap-2 overflow-x-auto pb-4 mb-4">
+    {% for tool in "Text,Stickers,Draw,Crop,Rotate,Effects"|make_list %}{% endfor %}
+    <button type="button" class="flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-2 text-xs font-semibold shrink-0 hover:bg-mist focus-ring"><i data-lucide="type" class="h-4 w-4"></i>Text</button>
+    <button type="button" class="flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-2 text-xs font-semibold shrink-0 hover:bg-mist focus-ring"><i data-lucide="smile" class="h-4 w-4"></i>Stickers</button>
+    <button type="button" class="flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-2 text-xs font-semibold shrink-0 hover:bg-mist focus-ring"><i data-lucide="pencil" class="h-4 w-4"></i>Draw</button>
+    <button type="button" class="flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-2 text-xs font-semibold shrink-0 hover:bg-mist focus-ring"><i data-lucide="crop" class="h-4 w-4"></i>Crop</button>
+    <button type="button" class="flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-2 text-xs font-semibold shrink-0 hover:bg-mist focus-ring"><i data-lucide="rotate-cw" class="h-4 w-4"></i>Rotate</button>
+    <button type="button" class="flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-2 text-xs font-semibold shrink-0 hover:bg-mist focus-ring"><i data-lucide="sparkles" class="h-4 w-4"></i>Effects</button>
+  </div>
+
+  {# Post-to selector + form #}
+  <form method="post" enctype="multipart/form-data" data-upload-form class="rounded-2xl border border-line bg-white p-4">
+    {% csrf_token %}
+    <input id="id_media_upload" type="file" accept="image/*,video/*" class="hidden" data-upload-input="captured-preview-wrap"
+           onchange="document.getElementById('id_media').files = this.files; document.getElementById('id_media').dispatchEvent(new Event('change'))">
+    <input type="file" id="id_media" name="media" accept="image/*,video/*" class="hidden" data-upload-input="captured-preview-wrap">
+    <div id="captured-preview-wrap" class="hidden mb-3 aspect-video rounded-xl overflow-hidden bg-mist"></div>
+
+    <div class="grid grid-cols-3 gap-2 mb-3">
+      <label class="flex flex-col items-center gap-1 rounded-xl border-2 border-line has-[:checked]:border-ink has-[:checked]:bg-mist p-3 cursor-pointer">
+        <input type="radio" name="post_to" value="friends" class="sr-only">
+        <i data-lucide="users" class="h-5 w-5"></i>
+        <span class="text-xs font-semibold">Friends</span>
+      </label>
+      <label class="flex flex-col items-center gap-1 rounded-xl border-2 border-line has-[:checked]:border-ink has-[:checked]:bg-mist p-3 cursor-pointer">
+        <input type="radio" name="post_to" value="story" checked class="sr-only">
+        <i data-lucide="circle-dashed" class="h-5 w-5"></i>
+        <span class="text-xs font-semibold">Story</span>
+      </label>
+      <label class="flex flex-col items-center gap-1 rounded-xl border-2 border-line has-[:checked]:border-ink has-[:checked]:bg-mist p-3 cursor-pointer">
+        <input type="radio" name="post_to" value="public" class="sr-only">
+        <i data-lucide="globe" class="h-5 w-5"></i>
+        <span class="text-xs font-semibold">Public post</span>
+      </label>
+    </div>
+
+    <input type="text" name="caption" placeholder="Add a caption…" maxlength="200"
+           class="w-full rounded-xl border border-line bg-gray-50 px-4 py-2.5 text-sm mb-3 focus:outline-none focus:ring-2 focus:ring-bolt">
+    <input type="hidden" name="media_type" value="image">
+    <input type="hidden" name="background_color" value="#FFD23F">
+    <input type="text" name="title" placeholder="Title (for public posts)" class="w-full rounded-xl border border-line bg-gray-50 px-4 py-2.5 text-sm mb-3 focus:outline-none focus:ring-2 focus:ring-bolt">
+    <input type="text" name="category" placeholder="Category, e.g. travel, comedy" class="w-full rounded-xl border border-line bg-gray-50 px-4 py-2.5 text-sm mb-3 focus:outline-none focus:ring-2 focus:ring-bolt">
+
+    <div data-upload-progress class="hidden h-1.5 rounded-full bg-mist overflow-hidden mb-3"><div class="h-full bg-bolt w-0 transition-all"></div></div>
+
+    <button type="submit" class="btn-primary w-full rounded-full py-3 text-sm font-bold flex items-center justify-center gap-2 focus-ring">
+      <i data-lucide="send" class="h-4 w-4"></i> Send
+    </button>
+  </form>
+
+  <p class="text-xs text-gray-400 mt-3 text-center">Camera access stays on your device — SnapSpace never records without you tapping capture.</p>
+</div>
+{% endblock %}

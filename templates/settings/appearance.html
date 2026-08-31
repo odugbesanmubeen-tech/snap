@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Appearance settings — SnapSpace{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-lg px-4 py-6">
+  {% include "partials/settings_back.html" %}
+  <h1 class="font-display text-2xl font-extrabold mb-5">Appearance</h1>
+  <form method="post" class="rounded-2xl border border-line bg-white p-6 space-y-3">
+    {% csrf_token %}
+    {% for radio in form.appearance %}
+      <label class="flex items-center gap-3 rounded-xl border-2 border-line has-[:checked]:border-ink has-[:checked]:bg-mist p-4 cursor-pointer">
+        {{ radio.tag }}
+        <span class="text-sm font-semibold">{{ radio.choice_label }}</span>
+      </label>
+    {% endfor %}
+    <button type="submit" class="btn-primary w-full rounded-full py-3 text-sm font-bold focus-ring mt-2">Save changes</button>
+  </form>
+</div>
+{% endblock %}

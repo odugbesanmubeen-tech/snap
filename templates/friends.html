@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Friends — SnapSpace{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-2xl px-4 py-6 space-y-8">
+  <h1 class="font-display text-2xl font-extrabold">Friends</h1>
+
+  {# Add friends #}
+  <section>
+    <form method="get" class="relative mb-4">
+      <i data-lucide="search" class="h-4 w-4 text-gray-400 absolute left-4 top-1/2 -translate-y-1/2"></i>
+      <input type="text" name="q" value="{{ query }}" placeholder="Search by username"
+             class="w-full rounded-full border border-line bg-gray-50 pl-11 pr-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-bolt">
+    </form>
+  </section>
+
+  {% if incoming %}
+  <section>
+    <h2 class="font-bold text-sm text-gray-500 uppercase tracking-wide mb-3">Friend requests</h2>
+    <div class="space-y-2">
+      {% for fr in incoming %}
+        <div class="flex items-center gap-3 rounded-2xl border border-line bg-white p-3">
+          {% include "partials/avatar.html" with avatar_user=fr.requester size="11" %}
+          <div class="min-w-0 flex-1">
+            <p class="font-semibold text-sm truncate">{{ fr.requester.name }}</p>
+            <p class="text-xs text-gray-400">{{ fr.mutual_friends_count }} mutual friend{{ fr.mutual_friends_count|pluralize }}</p>
+          </div>
+          <form method="post" action="{% url 'friend_request_accept' fr.id %}">{% csrf_token %}<button class="btn-bolt rounded-full px-4 py-2 text-xs font-bold focus-ring">Accept</button></form>
+          <form method="post" action="{% url 'friend_request_decline' fr.id %}">{% csrf_token %}<button class="rounded-full border border-line px-4 py-2 text-xs font-bold hover:bg-mist focus-ring">Decline</button></form>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <section>
+    <h2 class="font-bold text-sm text-gray-500 uppercase tracking-wide mb-3">{% if query %}Search results{% else %}Suggested for you{% endif %}</h2>
+    {% if suggestions %}
+      <div class="space-y-2">
+        {% for s in suggestions %}
+          <div class="flex items-center gap-3 rounded-2xl border border-line bg-white p-3">
+            <a href="{% url 'profile' s.username %}" class="flex items-center gap-3 flex-1 min-w-0 focus-ring rounded-lg">
+              {% include "partials/avatar.html" with avatar_user=s size="11" %}
+              <div class="min-w-0">
+                <p class="font-semibold text-sm truncate">{{ s.name }}</p>
+                <p class="text-xs text-gray-400 truncate">@{{ s.username }}</p>
+              </div>
+            </a>
+            <form method="post" action="{% url 'friend_request_send' s.username %}">{% csrf_token %}
+              <button class="btn-bolt rounded-full px-4 py-2 text-xs font-bold focus-ring flex items-center gap-1"><i data-lucide="user-plus" class="h-3.5 w-3.5"></i>Add</button>
+            </form>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      {% include "partials/empty_state.html" with icon="user-search" title="No friends found" desc="Try a different username." %}
+    {% endif %}
+  </section>
+
+  <section>
+    <h2 class="font-bold text-sm text-gray-500 uppercase tracking-wide mb-3">Your friends ({{ friends.count }})</h2>
+    {% if friends %}
+      <div class="grid sm:grid-cols-2 gap-2">
+        {% for f in friends %}
+          <div class="flex items-center gap-3 rounded-2xl border border-line bg-white p-3">
+            <div class="relative shrink-0">
+              {% include "partials/avatar.html" with avatar_user=f size="11" %}
+              {% if f.is_online %}<span class="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-green-500 border-2 border-white"></span>{% endif %}
+            </div>
+            <a href="{% url 'profile' f.username %}" class="min-w-0 flex-1 focus-ring rounded-lg">
+              <p class="font-semibold text-sm truncate">{{ f.name }}</p>
+              <p class="text-xs text-gray-400 truncate">@{{ f.username }}</p>
+            </a>
+            <a href="{% url 'start_conversation' f.username %}" class="p-2 rounded-full hover:bg-mist focus-ring" aria-label="Chat"><i data-lucide="message-circle" class="h-4 w-4"></i></a>
+            <div class="relative">
+              <button data-modal-open="remove-{{ f.id }}" class="p-2 rounded-full hover:bg-mist focus-ring" aria-label="More"><i data-lucide="more-horizontal" class="h-4 w-4"></i></button>
+            </div>
+          </div>
+          <div id="remove-{{ f.id }}" data-modal class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
+            <div class="bg-white rounded-2xl p-5 w-full max-w-xs">
+              <p class="font-semibold text-sm mb-4">Remove {{ f.name }} from friends?</p>
+              <div class="flex gap-2">
+                <button data-modal-close class="flex-1 rounded-full border border-line py-2 text-sm font-semibold">Cancel</button>
+                <form method="post" action="{% url 'friend_remove' f.username %}" class="flex-1">{% csrf_token %}
+                  <button class="w-full rounded-full bg-red-500 text-white py-2 text-sm font-semibold">Remove</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      {% include "partials/empty_state.html" with icon="users" title="No friends yet" desc="Add friends to start sharing stories and messages." %}
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

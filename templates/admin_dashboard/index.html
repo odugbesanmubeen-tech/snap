@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — SnapSpace{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-5xl px-4 py-6">
+  <div class="flex items-center justify-between mb-6">
+    <h1 class="font-display text-2xl font-extrabold">Admin Dashboard</h1>
+    <div class="flex gap-2">
+      <a href="{% url 'admin_users' %}" class="rounded-full border border-line px-4 py-2 text-xs font-bold hover:bg-mist focus-ring">Users</a>
+      <a href="{% url 'admin_reports' %}" class="rounded-full border border-line px-4 py-2 text-xs font-bold hover:bg-mist focus-ring">Reports</a>
+      <a href="/django-admin/" class="rounded-full bg-ink text-bolt px-4 py-2 text-xs font-bold focus-ring">Full Django Admin</a>
+    </div>
+  </div>
+
+  <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+    {% include "partials/stat_card.html" with label="Total users" value=stats.total_users icon="users" %}
+    {% include "partials/stat_card.html" with label="Active now" value=stats.active_users icon="activity" %}
+    {% include "partials/stat_card.html" with label="New this week" value=stats.new_users icon="user-plus" %}
+    {% include "partials/stat_card.html" with label="Stories this week" value=stats.stories_posted icon="circle-dashed" %}
+    {% include "partials/stat_card.html" with label="Messages this week" value=stats.messages_sent icon="message-circle" %}
+    {% include "partials/stat_card.html" with label="Pending reports" value=stats.reports_pending icon="flag" %}
+    {% include "partials/stat_card.html" with label="Suspended accounts" value=stats.suspended_accounts icon="shield-off" %}
+  </div>
+
+  <h2 class="font-bold text-sm text-gray-500 uppercase tracking-wide mb-3">Recent reports</h2>
+  {% if recent_reports %}
+    <div class="divide-y divide-line rounded-2xl border border-line bg-white overflow-hidden">
+      {% for r in recent_reports %}
+        <div class="flex items-center justify-between p-4">
+          <div>
+            <p class="text-sm font-semibold capitalize">{{ r.target_type }} · {{ r.get_reason_display }}</p>
+            <p class="text-xs text-gray-400">Reported by {{ r.reporter.username }} · {{ r.created_at|timesince }} ago</p>
+          </div>
+          <span class="rounded-full px-3 py-1 text-xs font-bold bg-yellow-100 text-yellow-700">{{ r.get_status_display }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    {% include "partials/empty_state.html" with icon="shield-check" title="No reports" desc="Nothing has been reported recently." %}
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% comment %}
+Usage: {% include "partials/empty_state.html" with icon="inbox" title="Your inbox is empty" desc="..." action_url="/x/" action_text="Do X" %}
+{% endcomment %}
+<div class="flex flex-col items-center justify-center text-center py-16 px-4">
+  <div class="h-16 w-16 rounded-2xl bg-mist flex items-center justify-center mb-4">
+    <i data-lucide="{{ icon|default:'inbox' }}" class="h-7 w-7 text-gray-400"></i>
+  </div>
+  <h3 class="font-display font-bold text-lg mb-1">{{ title }}</h3>
+  {% if desc %}<p class="text-sm text-gray-400 max-w-xs mb-4">{{ desc }}</p>{% endif %}
+  {% if action_url %}
+    <a href="{{ action_url }}" class="btn-bolt rounded-full px-5 py-2 text-sm font-bold focus-ring">{{ action_text }}</a>
+  {% endif %}
+</div>

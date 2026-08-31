@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Account management — SnapSpace{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-lg px-4 py-6 space-y-4">
+  {% include "partials/settings_back.html" %}
+  <h1 class="font-display text-2xl font-extrabold mb-2">Account management</h1>
+
+  <div class="rounded-2xl border border-line bg-white p-5 flex items-center justify-between">
+    <div>
+      <p class="font-semibold text-sm">Log out</p>
+      <p class="text-xs text-gray-400">Sign out of SnapSpace on this device.</p>
+    </div>
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}
+      <button class="rounded-full border border-line px-4 py-2 text-xs font-bold hover:bg-mist focus-ring">Log out</button>
+    </form>
+  </div>
+
+  <div class="rounded-2xl border border-yellow-300 bg-yellow-50 p-5 flex items-center justify-between">
+    <div>
+      <p class="font-semibold text-sm">Deactivate account</p>
+      <p class="text-xs text-charcoal/60">Hide your profile. Log back in anytime to reactivate.</p>
+    </div>
+    <form method="post" action="{% url 'deactivate_account' %}" data-confirm="Deactivate your account? You can reactivate by logging back in.">
+      {% csrf_token %}
+      <button class="rounded-full bg-ink text-bolt px-4 py-2 text-xs font-bold focus-ring">Deactivate</button>
+    </form>
+  </div>
+
+  <div class="rounded-2xl border border-red-300 bg-red-50 p-5 flex items-center justify-between">
+    <div>
+      <p class="font-semibold text-sm text-red-600">Delete account</p>
+      <p class="text-xs text-red-500/80">This permanently deletes your account and all content. This can't be undone.</p>
+    </div>
+    <form method="post" action="{% url 'delete_account' %}" data-confirm="This will PERMANENTLY delete your account and all your content. Continue?">
+      {% csrf_token %}
+      <button class="rounded-full bg-red-500 text-white px-4 py-2 text-xs font-bold focus-ring">Delete</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

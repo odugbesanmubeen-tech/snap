@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Chat — SnapSpace{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-2xl px-4 py-6">
+  <div class="flex items-center justify-between mb-5">
+    <h1 class="font-display text-2xl font-extrabold">Chat</h1>
+    <a href="{% url 'friends' %}" class="btn-bolt rounded-full p-2.5 focus-ring" aria-label="New chat"><i data-lucide="square-pen" class="h-5 w-5"></i></a>
+  </div>
+
+  {% if rows %}
+    <div class="divide-y divide-line rounded-2xl border border-line bg-white overflow-hidden">
+      {% for row in rows %}
+        <a href="{% url 'conversation_detail' row.conversation.id %}" class="flex items-center gap-3 p-4 hover:bg-mist focus-ring">
+          <div class="relative shrink-0">
+            {% include "partials/avatar.html" with avatar_user=row.other size="12" %}
+            {% if row.other.is_online %}<span class="absolute bottom-0 right-0 h-3 w-3 rounded-full bg-green-500 border-2 border-white"></span>{% endif %}
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between">
+              <p class="font-semibold text-sm truncate">{{ row.other.name }}</p>
+              {% if row.last_message %}<span class="text-xs text-gray-400 shrink-0">{{ row.last_message.created_at|timesince }} ago</span>{% endif %}
+            </div>
+            <p class="text-sm truncate {% if row.unread %}text-ink font-semibold{% else %}text-gray-400{% endif %}">
+              {% if row.last_message %}
+                {% if row.last_message.sender == user %}You: {% endif %}{% if row.last_message.message_type == "text" %}{{ row.last_message.content }}{% else %}📎 Media{% endif %}
+              {% else %}Say hi 👋{% endif %}
+            </p>
+          </div>
+          {% if row.unread %}<span class="h-5 w-5 rounded-full bg-bolt-dark text-ink text-xs font-bold flex items-center justify-center shrink-0">{{ row.unread }}</span>{% endif %}
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    {% include "partials/empty_state.html" with icon="message-circle" title="Your inbox is empty" desc="Start a conversation with a friend." action_url="/friends/" action_text="Find friends" %}
+  {% endif %}
+</div>
+{% endblock %}

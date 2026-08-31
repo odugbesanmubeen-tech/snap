@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Security settings — SnapSpace{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-lg px-4 py-6 space-y-6">
+  {% include "partials/settings_back.html" %}
+  <h1 class="font-display text-2xl font-extrabold">Security</h1>
+
+  <section class="rounded-2xl border border-line bg-white p-6">
+    <h2 class="font-bold text-sm mb-4">Change password</h2>
+    <form method="post" class="space-y-3">
+      {% csrf_token %}
+      <div>
+        <label class="text-sm font-semibold">Current password</label>
+        {{ form.current_password }}
+        {% for e in form.current_password.errors %}<p class="text-xs text-red-500 mt-1">{{ e }}</p>{% endfor %}
+      </div>
+      <div><label class="text-sm font-semibold">New password</label>{{ form.new_password1 }}</div>
+      <div><label class="text-sm font-semibold">Confirm new password</label>{{ form.new_password2 }}</div>
+      {% if form.non_field_errors %}<p class="text-xs text-red-500">{{ form.non_field_errors }}</p>{% endif %}
+      <button type="submit" class="btn-primary w-full rounded-full py-3 text-sm font-bold focus-ring">Update password</button>
+    </form>
+  </section>
+
+  <section class="rounded-2xl border border-line bg-white p-6 flex items-center justify-between">
+    <div>
+      <h2 class="font-bold text-sm">Two-factor authentication</h2>
+      <p class="text-xs text-gray-400">{% if user.two_factor_enabled %}Enabled{% else %}Disabled{% endif %}</p>
+    </div>
+    <form method="post" action="{% url 'settings_toggle_2fa' %}">
+      {% csrf_token %}
+      <button class="rounded-full px-4 py-2 text-xs font-bold {% if user.two_factor_enabled %}bg-mist text-charcoal{% else %}btn-bolt{% endif %} focus-ring">
+        {% if user.two_factor_enabled %}Turn off{% else %}Turn on{% endif %}
+      </button>
+    </form>
+  </section>
+
+  <section class="rounded-2xl border border-line bg-white p-6">
+    <h2 class="font-bold text-sm mb-4">Recent login activity</h2>
+    {% if login_events %}
+      <div class="space-y-2">
+        {% for e in login_events %}
+          <div class="flex justify-between text-sm">
+            <span class="text-charcoal/70">{{ e.ip_address|default:"Unknown IP" }}</span>
+            <span class="text-gray-400">{{ e.created_at|timesince }} ago</span>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="text-sm text-gray-400">No recent activity recorded.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

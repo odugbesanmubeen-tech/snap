@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}{{ story.user.name }}'s story — SnapSpace{% endblock %}
+{% block content %}
+<div class="fixed inset-0 z-50 bg-black flex items-center justify-center">
+  <div class="relative w-full max-w-md h-full sm:h-[90vh] sm:rounded-3xl overflow-hidden bg-charcoal">
+
+    {# Progress bar #}
+    <div class="absolute top-2 inset-x-2 z-20 h-1 rounded-full bg-white/30 overflow-hidden">
+      <div id="story-progress-fill" class="story-progress-bar h-full bg-white" style="width:0%"></div>
+    </div>
+
+    {# Header #}
+    <div class="absolute top-5 inset-x-2 z-20 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        {% include "partials/avatar.html" with avatar_user=story.user size="8" %}
+        <div>
+          <p class="text-white text-sm font-semibold">{{ story.user.name }}</p>
+          <p class="text-white/60 text-xs">{{ story.created_at|timesince }} ago</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1">
+        {% if story.user == request.user %}
+          <form method="post" action="{% url 'story_delete' story.id %}" data-confirm="Delete this story?">
+            {% csrf_token %}
+            <button type="submit" class="h-9 w-9 rounded-full bg-black/30 text-white flex items-center justify-center focus-ring" aria-label="Delete story">
+              <i data-lucide="trash-2" class="h-4 w-4"></i>
+            </button>
+          </form>
+        {% else %}
+          <a href="{% url 'report_content' 'story' story.id %}" class="h-9 w-9 rounded-full bg-black/30 text-white flex items-center justify-center focus-ring" aria-label="Report story">
+            <i data-lucide="flag" class="h-4 w-4"></i>
+          </a>
+        {% endif %}
+        <a href="{% url 'stories' %}" class="h-9 w-9 rounded-full bg-black/30 text-white flex items-center justify-center focus-ring" aria-label="Close">
+          <i data-lucide="x" class="h-4 w-4"></i>
+        </a>
+      </div>
+    </div>
+
+    {# Media #}
+    <div class="absolute inset-0 flex items-center justify-center">
+      {% if story.media_type == "text" %}
+        <div class="w-full h-full flex items-center justify-center p-10" style="background:{{ story.background_color }};">
+          <p class="font-display text-2xl font-bold text-center text-ink">{{ story.text_content }}</p>
+        </div>
+      {% elif story.media_type == "video" %}
+        <video src="{{ story.media.url }}" autoplay playsinline class="w-full h-full object-cover"></video>
+      {% else %}
+        <img src="{{ story.media.url }}" alt="Story from {{ story.user.name }}" class="w-full h-full object-cover">
+      {% endif %}
+    </div>
+
+    {# Prev/next tap zones #}
+    <a href="{% if prev_id %}{% url 'story_viewer' prev_id %}{% endif %}" class="absolute left-0 top-0 h-full w-1/3 z-10" aria-label="Previous story"></a>
+    <a href="{% if next_id %}{% url 'story_viewer' next_id %}{% else %}{% url 'stories' %}{% endif %}" class="absolute right-0 top-0 h-full w-1/3 z-10" aria-label="Next story"></a>
+
+    {% if story.caption %}
+      <p class="absolute bottom-24 inset-x-4 z-20 text-white text-sm bg-black/30 rounded-xl px-3 py-2 backdrop-blur">{{ story.caption }}</p>
+    {% endif %}
+
+    {# Footer: reply + reactions, or viewer list for own story #}
+    <div class="absolute bottom-4 inset-x-4 z-20">
+      {% if story.user == request.user %}
+        <button data-modal-open="viewers-modal" class="w-full flex items-center justify-center gap-2 rounded-full bg-white/15 text-white py-2.5 text-sm font-semibold focus-ring">
+          <i data-lucide="eye" class="h-4 w-4"></i> {{ story.view_count }} view{{ story.view_count|pluralize }}
+        </button>
+      {% else %}
+        <form method="post" action="{{ reply_form_target }}" class="flex items-center gap-2">
+          {% csrf_token %}
+          <input type="text" name="content" placeholder="Send a reply…" required
+                 class="flex-1 rounded-full bg-white/15 text-white placeholder-white/60 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-bolt">
+          <button type="submit" class="h-10 w-10 rounded-full bg-bolt text-ink flex items-center justify-center focus-ring" aria-label="Send reply">
+            <i data-lucide="send" class="h-4 w-4"></i>
+          </button>
+        </form>
+        <div class="flex justify-center gap-4 mt-3">
+          {% for emoji in "❤️,😂,😮,😢,🔥"|make_list %}{% endfor %}
+          <button class="text-2xl hover:scale-125 transition-transform">❤️</button>
+          <button class="text-2xl hover:scale-125 transition-transform">😂</button>
+          <button class="text-2xl hover:scale-125 transition-transform">😮</button>
+          <button class="text-2xl hover:scale-125 transition-transform">🔥</button>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% if viewers is not None %}
+<div id="viewers-modal" data-modal class="hidden fixed inset-0 z-[60] bg-black/50 flex items-end sm:items-center justify-center p-4">
+  <div class="w-full max-w-sm rounded-3xl bg-white p-5 max-h-[70vh] overflow-y-auto">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="font-display font-bold text-lg">Viewed by</h3>
+      <button data-modal-close class="text-gray-400 focus-ring rounded-full"><i data-lucide="x" class="h-5 w-5"></i></button>
+    </div>
+    {% if viewers %}
+      <div class="space-y-3">
+        {% for v in viewers %}
+          <div class="flex items-center gap-3">
+            {% include "partials/avatar.html" with avatar_user=v.viewer size="9" %}
+            <div>
+              <p class="text-sm font-semibold">{{ v.viewer.name }}</p>
+              <p class="text-xs text-gray-400">{{ v.viewed_at|timesince }} ago</p>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="text-sm text-gray-400 text-center py-6">No views yet.</p>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Search — SnapSpace{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-2xl px-4 py-6">
+  <form method="get" class="relative mb-6">
+    <i data-lucide="search" class="h-4 w-4 text-gray-400 absolute left-4 top-1/2 -translate-y-1/2"></i>
+    <input type="text" name="q" value="{{ query }}" autofocus placeholder="Search users, posts, stories…"
+           class="w-full rounded-full border border-line bg-gray-50 pl-11 pr-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-bolt">
+  </form>
+
+  {% if not query %}
+    {% if recent_searches %}
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="font-bold text-sm text-gray-500 uppercase tracking-wide">Recent searches</h2>
+        <form method="post" action="{% url 'clear_search_history' %}">{% csrf_token %}
+          <button class="text-xs font-semibold text-ink underline">Clear</button>
+        </form>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        {% for term in recent_searches %}
+          <a href="?q={{ term }}" class="rounded-full border border-line px-4 py-2 text-xs font-semibold hover:bg-mist focus-ring flex items-center gap-1.5">
+            <i data-lucide="clock" class="h-3.5 w-3.5"></i>{{ term }}
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      {% include "partials/empty_state.html" with icon="search" title="Search SnapSpace" desc="Find friends, creators, posts, and stories." %}
+    {% endif %}
+  {% else %}
+    {% if results.users %}
+      <section class="mb-6">
+        <h2 class="font-bold text-sm text-gray-500 uppercase tracking-wide mb-3">Users</h2>
+        <div class="space-y-2">
+          {% for u in results.users %}
+            <a href="{% url 'profile' u.username %}" class="flex items-center gap-3 rounded-2xl border border-line bg-white p-3 hover:bg-mist focus-ring">
+              {% include "partials/avatar.html" with avatar_user=u size="10" %}
+              <div class="min-w-0">
+                <p class="font-semibold text-sm truncate">{{ u.name }}</p>
+                <p class="text-xs text-gray-400 truncate">@{{ u.username }}</p>
+              </div>
+            </a>
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+
+    {% if results.posts %}
+      <section class="mb-6">
+        <h2 class="font-bold text-sm text-gray-500 uppercase tracking-wide mb-3">Public posts</h2>
+        <div class="grid sm:grid-cols-2 gap-3">
+          {% for post in results.posts %}
+            <a href="{% url 'discover' %}" class="rounded-2xl border border-line bg-white p-3 hover:bg-mist focus-ring flex gap-3">
+              <div class="h-14 w-14 rounded-xl bg-mist overflow-hidden shrink-0">{% if post.media %}<img src="{{ post.media.url }}" class="h-full w-full object-cover">{% endif %}</div>
+              <div class="min-w-0">
+                <p class="font-semibold text-sm truncate">{{ post.title|default:"Untitled post" }}</p>
+                <p class="text-xs text-gray-400 truncate">by {{ post.user.username }}</p>
+              </div>
+            </a>
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+
+    {% if results.stories %}
+      <section class="mb-6">
+        <h2 class="font-bold text-sm text-gray-500 uppercase tracking-wide mb-3">Stories</h2>
+        <div class="flex gap-3 overflow-x-auto">
+          {% for s in results.stories %}
+            <a href="{% url 'story_viewer' s.id %}" class="story-ring shrink-0 focus-ring rounded-full">
+              <div class="h-14 w-14 rounded-full overflow-hidden bg-mist">{% if s.media %}<img src="{{ s.media.url }}" class="h-full w-full object-cover">{% endif %}</div>
+            </a>
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+
+    {% if not results.users and not results.posts and not results.stories %}
+      {% include "partials/empty_state.html" with icon="search-x" title="No search results" desc="Try a different search term." %}
+    {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

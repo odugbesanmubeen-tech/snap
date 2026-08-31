@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}{{ other.name }} — SnapSpace{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-2xl flex flex-col h-[calc(100vh-0px)] lg:h-[calc(100vh-2rem)]">
+  {# Header #}
+  <div class="flex items-center gap-3 border-b border-line bg-white px-4 py-3 sticky top-0 lg:top-0 z-10">
+    <a href="{% url 'chat_list' %}" class="p-1 -ml-1 rounded-full hover:bg-mist focus-ring lg:hidden" aria-label="Back"><i data-lucide="chevron-left" class="h-5 w-5"></i></a>
+    {% if other %}
+      <a href="{% url 'profile' other.username %}" class="flex items-center gap-3 flex-1 min-w-0 focus-ring rounded-lg">
+        <div class="relative shrink-0">
+          {% include "partials/avatar.html" with avatar_user=other size="10" %}
+          {% if other.is_online %}<span class="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-green-500 border-2 border-white"></span>{% endif %}
+        </div>
+        <div class="min-w-0">
+          <p class="font-semibold text-sm truncate">{{ other.name }}</p>
+          <p class="text-xs text-gray-400">{% if other.is_online %}Active now{% else %}@{{ other.username }}{% endif %}</p>
+        </div>
+      </a>
+      <a href="{% url 'report_content' 'profile' other.id %}" class="p-2 rounded-full hover:bg-mist focus-ring" aria-label="Report"><i data-lucide="more-vertical" class="h-5 w-5"></i></a>
+    {% endif %}
+  </div>
+
+  {# Messages #}
+  <div class="flex-1 overflow-y-auto px-4 py-4 space-y-3 bg-paper">
+    {% if messages_list %}
+      {% for m in messages_list %}
+        <div class="flex {% if m.sender == user %}justify-end{% else %}justify-start{% endif %}">
+          <div class="max-w-[75%]">
+            <div class="{% if m.sender == user %}bg-ink text-white{% else %}bg-white border border-line{% endif %} rounded-2xl px-4 py-2.5 text-sm">
+              {% if m.media %}
+                {% if m.message_type == "video" %}
+                  <video src="{{ m.media.url }}" controls class="rounded-xl max-h-64 mb-1"></video>
+                {% else %}
+                  <img src="{{ m.media.url }}" alt="Shared media" class="rounded-xl max-h-64 mb-1">
+                {% endif %}
+              {% endif %}
+              {% if m.content %}<p>{{ m.content }}</p>{% endif %}
+            </div>
+            <p class="text-[11px] text-gray-400 mt-1 {% if m.sender == user %}text-right{% endif %}">
+              {{ m.created_at|time:"g:i A" }}
+              {% if m.sender == user %} · {{ m.status }}{% endif %}
+            </p>
+          </div>
+        </div>
+      {% endfor %}
+    {% else %}
+      {% include "partials/empty_state.html" with icon="message-circle" title="No messages yet" desc="Send the first message to break the ice." %}
+    {% endif %}
+  </div>
+
+  {# Composer #}
+  <form method="post" enctype="multipart/form-data" class="border-t border-line bg-white px-3 py-3 flex items-center gap-2 sticky bottom-16 lg:bottom-0">
+    {% csrf_token %}
+    <label class="p-2 rounded-full hover:bg-mist cursor-pointer focus-ring" aria-label="Attach image">
+      <input type="file" name="media" accept="image/*,video/*" class="hidden" onchange="this.form.requestSubmit()">
+      <i data-lucide="image" class="h-5 w-5 text-gray-500"></i>
+    </label>
+    <button type="button" class="p-2 rounded-full hover:bg-mist focus-ring" aria-label="Emoji"><i data-lucide="smile" class="h-5 w-5 text-gray-500"></i></button>
+    {{ form.content }}
+    <input type="hidden" name="message_type" value="text">
+    <button type="submit" class="h-10 w-10 rounded-full bg-bolt text-ink flex items-center justify-center focus-ring shrink-0" aria-label="Send message">
+      <i data-lucide="send" class="h-4 w-4"></i>
+    </button>
+  </form>
+  {% if form.errors %}<p class="text-xs text-red-500 px-4 pb-2 bg-white">Message couldn't be sent — add text or a photo.</p>{% endif %}
+</div>
+<script>
+  // auto-scroll to latest message
+  const scrollArea = document.currentScript.closest('.flex-1').parentElement.querySelector('.overflow-y-auto') || document.querySelector('.overflow-y-auto');
+  if (scrollArea) scrollArea.scrollTop = scrollArea.scrollHeight;
+</script>
+{% endblock %}

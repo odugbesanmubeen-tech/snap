@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Edit profile — SnapSpace{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-lg px-4 py-6">
+  <h1 class="font-display text-2xl font-extrabold mb-5">Edit profile</h1>
+  <form method="post" enctype="multipart/form-data" class="rounded-3xl border border-line bg-white p-6 space-y-4">
+    {% csrf_token %}
+    <div class="flex items-center gap-4">
+      {% include "partials/avatar.html" with avatar_user=user size="16" %}
+      <label class="rounded-full border border-line px-4 py-2 text-xs font-bold hover:bg-mist cursor-pointer focus-ring">
+        Change photo
+        {{ form.avatar }}
+      </label>
+    </div>
+    <div>
+      <label class="text-sm font-semibold">Display name</label>
+      {{ form.display_name }}
+    </div>
+    <div>
+      <label class="text-sm font-semibold">Username</label>
+      {{ form.username }}
+      {% for e in form.username.errors %}<p class="text-xs text-red-500 mt-1">{{ e }}</p>{% endfor %}
+    </div>
+    <div>
+      <label class="text-sm font-semibold">Bio</label>
+      {{ form.bio }}
+    </div>
+    <a href="{% url 'settings_privacy' %}" class="block text-sm font-semibold text-ink underline">Manage privacy settings →</a>
+    <div class="flex gap-2 pt-2">
+      <a href="{% url 'profile' user.username %}" class="flex-1 text-center rounded-full border border-line py-3 text-sm font-bold hover:bg-mist focus-ring">Cancel</a>
+      <button type="submit" class="btn-primary flex-1 rounded-full py-3 text-sm font-bold focus-ring">Save changes</button>
+    </div>
+  </form>
+</div>
+<script>document.querySelector('input[name="avatar"]').classList.add('hidden');</script>
+{% endblock %}

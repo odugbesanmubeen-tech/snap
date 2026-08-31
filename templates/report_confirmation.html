@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Report submitted — SnapSpace{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-md px-4 py-16 text-center">
+  <div class="h-14 w-14 rounded-2xl bolt-gradient flex items-center justify-center mx-auto mb-4 text-2xl">✅</div>
+  <h1 class="font-display text-2xl font-extrabold mb-2">Thanks for letting us know</h1>
+  <p class="text-sm text-charcoal/60 mb-6">Our safety team will review this report. We'll take action if it violates our Community Guidelines.</p>
+  <a href="{% url 'discover' %}" class="btn-bolt inline-block rounded-full px-6 py-3 text-sm font-bold focus-ring">Back to Discover</a>
+</div>
+{% endblock %}

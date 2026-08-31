@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Notifications — SnapSpace{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-2xl px-4 py-6">
+  <div class="flex items-center justify-between mb-5">
+    <h1 class="font-display text-2xl font-extrabold">Notifications</h1>
+    {% if notifications %}
+      <form method="post" action="{% url 'notifications_mark_all_read' %}">{% csrf_token %}
+        <button class="text-sm font-semibold text-ink underline">Mark all as read</button>
+      </form>
+    {% endif %}
+  </div>
+
+  {% if notifications %}
+    <div class="divide-y divide-line rounded-2xl border border-line bg-white overflow-hidden">
+      {% for n in notifications %}
+        <form method="post" action="{% url 'notification_mark_read' n.id %}" class="flex items-center gap-3 p-4 {% if not n.read %}bg-yellow-50/40{% endif %} hover:bg-mist">
+          {% csrf_token %}
+          {% include "partials/avatar.html" with avatar_user=n.actor size="10" %}
+          <div class="min-w-0 flex-1">
+            <p class="text-sm {% if not n.read %}font-semibold{% endif %}">{{ n.text }}</p>
+            <p class="text-xs text-gray-400">{{ n.created_at|timesince }} ago</p>
+          </div>
+          {% if not n.read %}
+            <button type="submit" class="h-2.5 w-2.5 rounded-full bg-bolt-dark shrink-0" aria-label="Mark as read"></button>
+          {% endif %}
+        </form>
+      {% endfor %}
+    </div>
+  {% else %}
+    {% include "partials/empty_state.html" with icon="bell" title="No notifications" desc="You're all caught up." %}
+  {% endif %}
+</div>
+{% endblock %}

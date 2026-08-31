@@ -1,0 +1,10 @@
+<a href="{% url url_name %}" class="flex items-center gap-3 p-4 hover:bg-mist focus-ring">
+  <div class="h-10 w-10 rounded-xl bg-mist flex items-center justify-center shrink-0">
+    <i data-lucide="{{ icon }}" class="h-5 w-5"></i>
+  </div>
+  <div class="min-w-0 flex-1">
+    <p class="font-semibold text-sm">{{ label }}</p>
+    <p class="text-xs text-gray-400">{{ desc }}</p>
+  </div>
+  <i data-lucide="chevron-right" class="h-4 w-4 text-gray-300"></i>
+</a>
